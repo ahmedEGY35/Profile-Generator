@@ -98,6 +98,57 @@
             </div>
         </div>
 
+        <div class="filter-bar">
+            <span class="filter-label">Copy All:</span>
+            <div class="checkbox-list">
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        class="copy-toggle"
+                        data-field="first_name"
+                        data-label="First Names"
+                    >
+                    <span>First Names</span>
+                </label>
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        class="copy-toggle"
+                        data-field="last_name"
+                        data-label="Last Names"
+                    >
+                    <span>Last Names</span>
+                </label>
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        class="copy-toggle"
+                        data-field="postal_code"
+                        data-label="Zip Codes"
+                    >
+                    <span>Zip Codes</span>
+                </label>
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        class="copy-toggle"
+                        data-field="password"
+                        data-label="Passwords"
+                    >
+                    <span>Passwords</span>
+                </label>
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        class="copy-toggle"
+                        data-field="email"
+                        data-label="Usernames"
+                    >
+                    <span>Usernames</span>
+                </label>
+            </div>
+        </div>
+
         <main class="profiles-grid">
             @if(isset($profiles) && count($profiles) > 0)
                 @foreach($profiles as $profile)
@@ -137,6 +188,8 @@
         </main>
     </div>
 
+    <div id="copy-toast" class="copy-toast" role="status" aria-live="polite"></div>
+
     <script>
         function applyFieldFilters() {
             document.querySelectorAll('.field-toggle').forEach((checkbox) => {
@@ -159,6 +212,74 @@
         });
 
         applyFieldFilters();
+
+        let toastTimeout;
+
+        function showCopyToast(message) {
+            const toast = document.getElementById('copy-toast');
+            toast.textContent = message;
+            toast.classList.add('is-visible');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('is-visible');
+            }, 3000);
+        }
+
+        async function copyTextToClipboard(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(text);
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+            }
+        }
+
+        async function handleCopyAll() {
+            const checkedBoxes = Array.from(document.querySelectorAll('.copy-toggle:checked'));
+
+            if (checkedBoxes.length === 0) {
+                document.getElementById('copy-toast').classList.remove('is-visible');
+                return;
+            }
+
+            const selectedFields = checkedBoxes.map((cb) => cb.dataset.field);
+            const selectedLabels = checkedBoxes.map((cb) => cb.dataset.label);
+
+            const cards = document.querySelectorAll('.profiles-grid .profile-card');
+            const lines = [];
+
+            cards.forEach((card) => {
+                const values = selectedFields
+                    .map((field) => {
+                        const selector = field === 'email'
+                            ? '[data-field="email"], [data-field="username"]'
+                            : `[data-field="${field}"]`;
+                        const el = card.querySelector(selector);
+                        return el ? el.textContent.trim() : '';
+                    })
+                    .filter(Boolean);
+
+                if (values.length > 0) {
+                    lines.push(values.join(' '));
+                }
+            });
+
+            if (lines.length > 0) {
+                await copyTextToClipboard(lines.join('\n'));
+                showCopyToast(`All ${selectedLabels.join(', ')} are copied successfully`);
+            }
+        }
+
+        document.querySelectorAll('.copy-toggle').forEach((checkbox) => {
+            checkbox.addEventListener('change', handleCopyAll);
+        });
     </script>
 </body>
 </html>

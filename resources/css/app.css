@@ -93,15 +93,45 @@ body {
     transform: translateY(0);
 }
 
-/* Checkbox Filter Bar */
 .filter-bar {
     max-width: 1140px;
-    margin: 0 auto 2.5rem;
+    margin: 0 auto 1.25rem;
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
     gap: 1rem;
+}
+
+.filter-bar:last-of-type {
+    margin-bottom: 2.5rem;
+}
+
+/* Bottom-Right Copy Popup */
+.copy-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 1000;
+    padding: 0.85rem 1.4rem;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    background:
+        linear-gradient(#000000, #000000) padding-box,
+        linear-gradient(90deg, #ff2e2e 0%, #ff9442 100%) border-box;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 500;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.75);
+    opacity: 0;
+    transform: translateY(14px);
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.copy-toast.is-visible {
+    opacity: 1;
+    transform: translateY(0);
 }
 
 .filter-label {
