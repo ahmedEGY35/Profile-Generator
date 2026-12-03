@@ -7,6 +7,11 @@ use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
+    private const FALLBACK_ZIP_CODES = [
+        '10001', '20001', '30303', '33101', '44114', '55401',
+        '60601', '75201', '77002', '85004', '90012', '98101',
+    ];
+
     public function index()
     {
         return view('home');
@@ -20,6 +25,7 @@ class ProfileController extends Controller
 
         $request->flash();
 
+        $zipCodes = $this->getRandomZipCodes($validated['count']);
         $profiles = [];
 
         for ($i = 0; $i < $validated['count']; $i++) {
@@ -30,13 +36,38 @@ class ProfileController extends Controller
             $profiles[] = [
                 'first_name'  => $firstName,
                 'last_name'   => $lastName,
-                'postal_code' => fake()->numerify('#####'),
+                'postal_code' => $zipCodes[$i],
                 'password'    => $this->generatePassword(),
                 'email'       => $cleanName . random_int(101, 998),
             ];
         }
 
         return view('home', compact('profiles'));
+    }
+
+    private function getRandomZipCodes(int $count): array
+    {
+        $path = resource_path('data/us_zip_codes.txt');
+
+        $pool = file_exists($path)
+            ? file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES)
+            : self::FALLBACK_ZIP_CODES;
+
+        if (count($pool) < $count) {
+            $pool = self::FALLBACK_ZIP_CODES;
+        }
+
+        $selected = [];
+        $maxIndex = count($pool) - 1;
+
+        while (count($selected) < $count) {
+            $zip = $pool[random_int(0, $maxIndex)];
+            if (!in_array($zip, $selected, true)) {
+                $selected[] = $zip;
+            }
+        }
+
+        return $selected;
     }
 
     private function generatePassword(): string
