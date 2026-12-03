@@ -179,6 +179,11 @@ body {
     cursor: pointer;
 }
 
+.checkbox-item.is-hidden,
+#copy-all-bar.is-hidden {
+    display: none;
+}
+
 .is-hidden {
     display: none !important;
 }

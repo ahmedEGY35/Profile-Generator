@@ -98,7 +98,7 @@
             </div>
         </div>
 
-        <div class="filter-bar">
+        <div class="filter-bar" id="copy-all-bar">
             <span class="filter-label">Copy All:</span>
             <div class="checkbox-list">
                 <label class="checkbox-item">
@@ -194,17 +194,43 @@
         function applyFieldFilters() {
             document.querySelectorAll('.field-toggle').forEach((checkbox) => {
                 const field = checkbox.dataset.field;
-                const targets = document.querySelectorAll(`.profiles-grid [data-field="${field}"]`);
+                const isHidden = checkbox.checked;
 
-                targets.forEach((el) => {
-                    el.classList.toggle('is-hidden', checkbox.checked);
+                // Hide/show the field inside all profile cards
+                document.querySelectorAll(`.profiles-grid [data-field="${field}"]`).forEach((el) => {
+                    el.style.display = isHidden ? 'none' : '';
+                    el.classList.toggle('is-hidden', isHidden);
                 });
+
+                // Hide/show the matching checkbox option inside Copy All
+                const copyCheckbox = document.querySelector(`.copy-toggle[data-field="${field}"]`);
+                if (copyCheckbox) {
+                    const copyItem = copyCheckbox.closest('.checkbox-item');
+                    if (copyItem) {
+                        copyItem.style.display = isHidden ? 'none' : '';
+                    }
+                    if (isHidden && copyCheckbox.checked) {
+                        copyCheckbox.checked = false;
+                    }
+                }
             });
 
+            // Hide empty rows inside profile cards
             document.querySelectorAll('.card-row').forEach((row) => {
-                const visibleItems = row.querySelectorAll('span:not(.is-hidden)');
-                row.classList.toggle('is-hidden', visibleItems.length === 0);
+                const visibleItems = Array.from(row.querySelectorAll('span')).filter(
+                    (span) => span.style.display !== 'none'
+                );
+                row.style.display = visibleItems.length === 0 ? 'none' : '';
             });
+
+            // Hide the entire Copy All row if all 5 fields are removed
+            const copyAllBar = document.getElementById('copy-all-bar');
+            if (copyAllBar) {
+                const visibleCopyItems = Array.from(copyAllBar.querySelectorAll('.checkbox-item')).filter(
+                    (item) => item.style.display !== 'none'
+                );
+                copyAllBar.style.display = visibleCopyItems.length === 0 ? 'none' : '';
+            }
         }
 
         document.querySelectorAll('.field-toggle').forEach((checkbox) => {
@@ -258,10 +284,7 @@
             cards.forEach((card) => {
                 const values = selectedFields
                     .map((field) => {
-                        const selector = field === 'email'
-                            ? '[data-field="email"], [data-field="username"]'
-                            : `[data-field="${field}"]`;
-                        const el = card.querySelector(selector);
+                        const el = card.querySelector(`[data-field="${field}"]`);
                         return el ? el.textContent.trim() : '';
                     })
                     .filter(Boolean);
