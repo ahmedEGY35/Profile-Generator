@@ -76,24 +76,24 @@
                         type="checkbox"
                         form="profile-form"
                         name="hidden_fields[]"
-                        value="password"
-                        class="field-toggle"
-                        data-field="password"
-                        @checked(in_array('password', old('hidden_fields', [])))
-                    >
-                    <span>Password</span>
-                </label>
-                <label class="checkbox-item">
-                    <input
-                        type="checkbox"
-                        form="profile-form"
-                        name="hidden_fields[]"
                         value="email"
                         class="field-toggle"
                         data-field="email"
                         @checked(in_array('email', old('hidden_fields', [])))
                     >
                     <span>Username</span>
+                </label>
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        form="profile-form"
+                        name="hidden_fields[]"
+                        value="password"
+                        class="field-toggle"
+                        data-field="password"
+                        @checked(in_array('password', old('hidden_fields', [])))
+                    >
+                    <span>Password</span>
                 </label>
             </div>
         </div>
@@ -132,19 +132,19 @@
                     <input
                         type="checkbox"
                         class="copy-toggle"
-                        data-field="password"
-                        data-label="Passwords"
+                        data-field="email"
+                        data-label="Usernames"
                     >
-                    <span>Passwords</span>
+                    <span>Usernames</span>
                 </label>
                 <label class="checkbox-item">
                     <input
                         type="checkbox"
                         class="copy-toggle"
-                        data-field="email"
-                        data-label="Usernames"
+                        data-field="password"
+                        data-label="Passwords"
                     >
-                    <span>Usernames</span>
+                    <span>Passwords</span>
                 </label>
             </div>
         </div>
@@ -160,10 +160,10 @@
                         </div>
                         <div class="card-row">
                             <span data-field="postal_code">{{ $profile['postal_code'] }}</span>
-                            <span data-field="password">{{ $profile['password'] }}</span>
+                            <span data-field="email">{{ $profile['email'] }}</span>
                         </div>
                         <div class="card-row">
-                            <span data-field="email">{{ $profile['email'] }}</span>
+                            <span data-field="password">{{ $profile['password'] }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -177,10 +177,10 @@
                         </div>
                         <div class="card-row">
                             <span data-field="postal_code">Postal code</span>
-                            <span data-field="password">Password</span>
+                            <span data-field="email">first&lastname101</span>
                         </div>
                         <div class="card-row">
-                            <span data-field="email">firstnamelastname101@outlook.com</span>
+                            <span data-field="password">Password</span>
                         </div>
                     </div>
                 @endfor
