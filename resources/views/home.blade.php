@@ -76,24 +76,24 @@
                         type="checkbox"
                         form="profile-form"
                         name="hidden_fields[]"
-                        value="email"
-                        class="field-toggle"
-                        data-field="email"
-                        @checked(in_array('email', old('hidden_fields', [])))
-                    >
-                    <span>Username</span>
-                </label>
-                <label class="checkbox-item">
-                    <input
-                        type="checkbox"
-                        form="profile-form"
-                        name="hidden_fields[]"
                         value="password"
                         class="field-toggle"
                         data-field="password"
                         @checked(in_array('password', old('hidden_fields', [])))
                     >
                     <span>Password</span>
+                </label>
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        form="profile-form"
+                        name="hidden_fields[]"
+                        value="email"
+                        class="field-toggle"
+                        data-field="email"
+                        @checked(in_array('email', old('hidden_fields', [])))
+                    >
+                    <span>Username</span>
                 </label>
             </div>
         </div>
@@ -145,21 +145,21 @@
                     <input
                         type="checkbox"
                         class="copy-toggle"
-                        data-field="email"
-                        data-copy-target="email"
-                        data-label="Usernames"
-                    >
-                    <span>Usernames</span>
-                </label>
-                <label class="checkbox-item">
-                    <input
-                        type="checkbox"
-                        class="copy-toggle"
                         data-field="password"
                         data-copy-target="password"
                         data-label="Passwords"
                     >
                     <span>Passwords</span>
+                </label>
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        class="copy-toggle"
+                        data-field="email"
+                        data-copy-target="email"
+                        data-label="Usernames"
+                    >
+                    <span>Usernames</span>
                 </label>
             </div>
         </div>
@@ -180,10 +180,10 @@
                         </div>
                         <div class="card-row">
                             <span data-field="postal_code">@if($stateCode)<span data-copy="state">{{ $stateCode }}</span> @endif<span data-copy="zip">{{ $zipOnly }}</span></span>
-                            <span data-field="email" data-copy="email">{{ $profile['email'] }}</span>
+                            <span data-field="password" data-copy="password">{{ $profile['password'] }}</span>
                         </div>
                         <div class="card-row">
-                            <span data-field="password" data-copy="password">{{ $profile['password'] }}</span>
+                            <span data-field="email" data-copy="email">{{ $profile['email'] }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -197,10 +197,10 @@
                         </div>
                         <div class="card-row">
                             <span data-field="postal_code"><span data-copy="state">State</span> <span data-copy="zip">Zip code</span></span>
-                            <span data-field="email" data-copy="email">firstnamelastname101</span>
+                            <span data-field="password" data-copy="password">Password</span>
                         </div>
                         <div class="card-row">
-                            <span data-field="password" data-copy="password">Password</span>
+                            <span data-field="email" data-copy="email">firstnamelastname101</span>
                         </div>
                     </div>
                 @endfor
@@ -222,7 +222,7 @@
                     el.classList.toggle('is-hidden', isHidden);
                 });
 
-                // Hide/show all matching checkbox options inside Copy All (e.g. both States and Zip Codes for postal_code)
+                // Hide/show all matching checkbox options inside Copy All
                 document.querySelectorAll(`.copy-toggle[data-field="${field}"]`).forEach((copyCheckbox) => {
                     const copyItem = copyCheckbox.closest('.checkbox-item');
                     if (copyItem) {
