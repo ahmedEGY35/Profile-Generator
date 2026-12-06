@@ -8,8 +8,8 @@ use Illuminate\Support\Str;
 class ProfileController extends Controller
 {
     private const FALLBACK_ZIP_CODES = [
-        '10001', '20001', '30303', '33101', '44114', '55401',
-        '60601', '75201', '77002', '85004', '90012', '98101',
+        'NY 10001', 'DC 20001', 'GA 30303', 'FL 33101', 'OH 44114', 'MN 55401',
+        'IL 60601', 'TX 75201', 'TX 77002', 'AZ 85004', 'CA 90012', 'WA 98101',
     ];
 
     public function index()
