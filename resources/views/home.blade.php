@@ -106,6 +106,7 @@
                         type="checkbox"
                         class="copy-toggle"
                         data-field="first_name"
+                        data-copy-target="first_name"
                         data-label="First Names"
                     >
                     <span>First Names</span>
@@ -115,6 +116,7 @@
                         type="checkbox"
                         class="copy-toggle"
                         data-field="last_name"
+                        data-copy-target="last_name"
                         data-label="Last Names"
                     >
                     <span>Last Names</span>
@@ -124,6 +126,17 @@
                         type="checkbox"
                         class="copy-toggle"
                         data-field="postal_code"
+                        data-copy-target="state"
+                        data-label="States"
+                    >
+                    <span>States</span>
+                </label>
+                <label class="checkbox-item">
+                    <input
+                        type="checkbox"
+                        class="copy-toggle"
+                        data-field="postal_code"
+                        data-copy-target="zip"
                         data-label="Zip Codes"
                     >
                     <span>Zip Codes</span>
@@ -133,6 +146,7 @@
                         type="checkbox"
                         class="copy-toggle"
                         data-field="email"
+                        data-copy-target="email"
                         data-label="Usernames"
                     >
                     <span>Usernames</span>
@@ -142,6 +156,7 @@
                         type="checkbox"
                         class="copy-toggle"
                         data-field="password"
+                        data-copy-target="password"
                         data-label="Passwords"
                     >
                     <span>Passwords</span>
@@ -152,18 +167,23 @@
         <main class="profiles-grid">
             @if(isset($profiles) && count($profiles) > 0)
                 @foreach($profiles as $profile)
+                    @php
+                        $postalParts = explode(' ', $profile['postal_code'], 2);
+                        $stateCode   = count($postalParts) === 2 ? $postalParts[0] : '';
+                        $zipOnly     = count($postalParts) === 2 ? $postalParts[1] : $profile['postal_code'];
+                    @endphp
                     <div class="profile-card">
                         <span class="profile-index">#{{ $loop->iteration }}</span>
                         <div class="card-row">
-                            <span data-field="first_name">{{ $profile['first_name'] }}</span>
-                            <span data-field="last_name">{{ $profile['last_name'] }}</span>
+                            <span data-field="first_name" data-copy="first_name">{{ $profile['first_name'] }}</span>
+                            <span data-field="last_name" data-copy="last_name">{{ $profile['last_name'] }}</span>
                         </div>
                         <div class="card-row">
-                            <span data-field="postal_code">{{ $profile['postal_code'] }}</span>
-                            <span data-field="email">{{ $profile['email'] }}</span>
+                            <span data-field="postal_code">@if($stateCode)<span data-copy="state">{{ $stateCode }}</span> @endif<span data-copy="zip">{{ $zipOnly }}</span></span>
+                            <span data-field="email" data-copy="email">{{ $profile['email'] }}</span>
                         </div>
                         <div class="card-row">
-                            <span data-field="password">{{ $profile['password'] }}</span>
+                            <span data-field="password" data-copy="password">{{ $profile['password'] }}</span>
                         </div>
                     </div>
                 @endforeach
@@ -172,15 +192,15 @@
                     <div class="profile-card">
                         <span class="profile-index">#{{ $i + 1 }}</span>
                         <div class="card-row">
-                            <span data-field="first_name">First Name</span>
-                            <span data-field="last_name">Last Name</span>
+                            <span data-field="first_name" data-copy="first_name">First Name</span>
+                            <span data-field="last_name" data-copy="last_name">Last Name</span>
                         </div>
                         <div class="card-row">
-                            <span data-field="postal_code">Postal code</span>
-                            <span data-field="email">first&lastname101</span>
+                            <span data-field="postal_code"><span data-copy="state">State</span> <span data-copy="zip">Zip code</span></span>
+                            <span data-field="email" data-copy="email">firstnamelastname101</span>
                         </div>
                         <div class="card-row">
-                            <span data-field="password">Password</span>
+                            <span data-field="password" data-copy="password">Password</span>
                         </div>
                     </div>
                 @endfor
@@ -202,9 +222,8 @@
                     el.classList.toggle('is-hidden', isHidden);
                 });
 
-                // Hide/show the matching checkbox option inside Copy All
-                const copyCheckbox = document.querySelector(`.copy-toggle[data-field="${field}"]`);
-                if (copyCheckbox) {
+                // Hide/show all matching checkbox options inside Copy All (e.g. both States and Zip Codes for postal_code)
+                document.querySelectorAll(`.copy-toggle[data-field="${field}"]`).forEach((copyCheckbox) => {
                     const copyItem = copyCheckbox.closest('.checkbox-item');
                     if (copyItem) {
                         copyItem.style.display = isHidden ? 'none' : '';
@@ -212,18 +231,18 @@
                     if (isHidden && copyCheckbox.checked) {
                         copyCheckbox.checked = false;
                     }
-                }
+                });
             });
 
             // Hide empty rows inside profile cards
             document.querySelectorAll('.card-row').forEach((row) => {
-                const visibleItems = Array.from(row.querySelectorAll('span')).filter(
+                const visibleItems = Array.from(row.querySelectorAll(':scope > span')).filter(
                     (span) => span.style.display !== 'none'
                 );
                 row.style.display = visibleItems.length === 0 ? 'none' : '';
             });
 
-            // Hide the entire Copy All row if all 5 fields are removed
+            // Hide the entire Copy All row if all fields are removed
             const copyAllBar = document.getElementById('copy-all-bar');
             if (copyAllBar) {
                 const visibleCopyItems = Array.from(copyAllBar.querySelectorAll('.checkbox-item')).filter(
@@ -275,16 +294,16 @@
                 return;
             }
 
-            const selectedFields = checkedBoxes.map((cb) => cb.dataset.field);
+            const selectedTargets = checkedBoxes.map((cb) => cb.dataset.copyTarget);
             const selectedLabels = checkedBoxes.map((cb) => cb.dataset.label);
 
             const cards = document.querySelectorAll('.profiles-grid .profile-card');
             const lines = [];
 
             cards.forEach((card) => {
-                const values = selectedFields
-                    .map((field) => {
-                        const el = card.querySelector(`[data-field="${field}"]`);
+                const values = selectedTargets
+                    .map((target) => {
+                        const el = card.querySelector(`[data-copy="${target}"]`);
                         return el ? el.textContent.trim() : '';
                     })
                     .filter(Boolean);
