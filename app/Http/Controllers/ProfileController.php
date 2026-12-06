@@ -77,43 +77,44 @@ class ProfileController extends Controller
         $numbers   = array_map('strval', range(0, 9));
         $specials  = ['#', '@', '$', '&'];
 
-        // Always start with a letter (uppercase or lowercase)
-        $allLetters = array_merge($lowercase, $uppercase);
-        $firstChar  = $allLetters[random_int(0, count($allLetters) - 1)];
+        // Pick two distinct letters for the first and last positions
+        $allLetters = $this->secureShuffle(array_merge($lowercase, $uppercase));
+        $firstChar  = $allLetters[0];
+        $lastChar   = $allLetters[1];
 
-        // Guarantee at least one lowercase, one uppercase, and one number
-        $lowerChar = $lowercase[random_int(0, count($lowercase) - 1)];
-        while ($lowerChar === $firstChar) {
-            $lowerChar = $lowercase[random_int(0, count($lowercase) - 1)];
+        $required = [];
+
+        // Guarantee at least one lowercase and one uppercase letter across the password
+        if (empty(array_intersect([$firstChar, $lastChar], $lowercase))) {
+            $required[] = $lowercase[random_int(0, count($lowercase) - 1)];
         }
 
-        $upperChar = $uppercase[random_int(0, count($uppercase) - 1)];
-        while ($upperChar === $firstChar) {
-            $upperChar = $uppercase[random_int(0, count($uppercase) - 1)];
+        if (empty(array_intersect([$firstChar, $lastChar], $uppercase))) {
+            $required[] = $uppercase[random_int(0, count($uppercase) - 1)];
         }
 
-        $numberChar = $numbers[random_int(0, count($numbers) - 1)];
-        $required   = [$lowerChar, $upperChar, $numberChar];
+        // Guarantee at least one number
+        $required[] = $numbers[random_int(0, count($numbers) - 1)];
 
         // Pick 1 or 2 distinct special characters from #, @, $, &
         $specialCount   = random_int(1, 2);
         $chosenSpecials = array_slice($this->secureShuffle($specials), 0, $specialCount);
 
-        // Fill remaining slots with distinct alphanumeric characters to reach 15 total
-        $used          = array_merge([$firstChar], $required, $chosenSpecials);
+        // Fill the remaining middle slots with distinct alphanumeric characters (1 + 10 + 1 = 12 total)
+        $used          = array_merge([$firstChar, $lastChar], $required, $chosenSpecials);
         $remainingPool = array_values(array_diff(
             array_merge($lowercase, $uppercase, $numbers),
             $used
         ));
 
-        $needed = 14 - count($required) - count($chosenSpecials);
-        $rest   = array_merge(
+        $needed = 10 - count($required) - count($chosenSpecials);
+        $middle = array_merge(
             $required,
             $chosenSpecials,
             array_slice($this->secureShuffle($remainingPool), 0, $needed)
         );
 
-        return $firstChar . implode('', $this->secureShuffle($rest));
+        return $firstChar . implode('', $this->secureShuffle($middle)) . $lastChar;
     }
 
     private function secureShuffle(array $items): array
