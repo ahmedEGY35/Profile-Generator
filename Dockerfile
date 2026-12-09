@@ -1,5 +1,5 @@
 FROM node:22-bookworm-slim AS node
-FROM php:8.3-cli
+FROM php:8.4-cli
 
 # Install system libraries and required PHP extensions
 RUN apt-get update && apt-get install -y \
